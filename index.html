@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>متجر إلكتروني متكامل</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#f2f4f7}
+
+header{background:linear-gradient(135deg,#1e3c72,#2a5298);padding:20px;color:#fff;text-align:center;position:relative}
+header h1{margin-bottom:10px}
+header input{width:100%;max-width:500px;margin:auto;display:block;padding:12px;border-radius:30px;border:none;font-size:16px}
+#visitorCount{position:absolute;top:15px;right:20px;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:12px;font-size:14px;}
+
+.categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:15px;padding:20px}
+.cat-card{padding:15px;border-radius:15px;text-align:center;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.15);transition:all 0.3s}
+.cat-card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,0.25)}
+
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;padding:20px}
+.product{background:#fff;padding:12px;border-radius:18px;box-shadow:0 4px 10px rgba(0,0,0,.12);transition:.3s}
+.product:hover{transform:translateY(-5px)}
+.product img{width:100%;height:170px;object-fit:cover;border-radius:14px}
+.product h4{margin:10px 0 5px}
+.product p{color:#2a5298;font-weight:bold}
+.product small{color:#555}
+.product button{width:100%;padding:10px;border:none;border-radius:20px;background:#2a5298;color:#fff;font-size:15px;margin-top:6px;cursor:pointer;transition:.3s}
+.product button:hover{background:#1e3c72}
+.product button:active{transform:scale(0.95)}
+
+.admin-panel{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);display:none;z-index:9999;align-items:center;justify-content:center}
+.admin-box{background:#fff;width:95%;max-width:500px;border-radius:20px;padding:20px}
+.admin-box h2{text-align:center;margin-bottom:15px}
+.admin-box button{width:100%;padding:10px;margin:6px 0;border:none;border-radius:12px;background:#1e3c72;color:#fff;cursor:pointer}
+.admin-box button.danger{background:#c0392b}
+.admin-box button.close{background:#555}
+
+#offerPopup{position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#fff;padding:15px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,.3);display:none;z-index:9999;text-align:center}
+#offerPopup button{margin-top:10px;padding:8px 12px;border:none;border-radius:10px;background:#2a5298;color:#fff;cursor:pointer}
+
+#welcome{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg, #a8edea, #fed6e3);color:#333;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999;text-align:center;padding:20px;transition:all 0.5s ease}
+#welcome img{width:160px;height:auto;margin-bottom:20px;filter:drop-shadow(0 8px 15px rgba(0,0,0,0.3));animation:jerryBounce 1s infinite alternate;border-radius:20px}
+#welcome h1{font-size:32px;margin-bottom:10px;font-weight:bold;color:#333}
+#welcome p{font-size:18px;opacity:0.9;line-height:1.6;max-width:350px;margin:0 auto}
+@keyframes jerryBounce{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- شاشة الترحيب -->
+<div id="welcome">
+  <img src="https://i.imgur.com/4AiXzf8.png">
+  <h1>👋 مرحباً بك</h1>
+  <p>اختار اللي تحتاجه، اضغط شراء، وخلي الباقي علينا<br><strong style="color:#2a5298;">عروض قوية • أسعار تنافسية • كمية محدودة</strong></p>
+</div>
+
+<header>
+<h1>🛒 متجر إلكتروني</h1>
+<input id="search" placeholder="ابحث أو أدخل رمز الأدمن">
+<div id="visitorCount">عدد الزوار: 0</div>
+</header>
+
+<div class="categories" id="categories"></div>
+<div class="products" id="products"></div>
+
+<!-- لوحة الأدمن -->
+<div class="admin-panel" id="adminPanel">
+<div class="admin-box">
+<h2>لوحة التحكم</h2>
+<button onclick="addCategory()">➕ إضافة قسم</button>
+<button onclick="deleteCategory()">🗑️ حذف قسم</button>
+<button onclick="changeCategoryColors()">🎨 تعديل ألوان قسم</button>
+<hr>
+<button onclick="addProduct()">➕ إضافة منتج</button>
+<button onclick="editProduct()">✏️ تعديل منتج</button>
+<button onclick="deleteProduct()" class="danger">🗑️ حذف منتج</button>
+<hr>
+<button onclick="changeAdminCode()">🔐 تغيير رمز الأدمن</button>
+<hr>
+<p>عدد الزوار الكلي: <span id="adminVisitorCount">0</span></p>
+<button onclick="closeAdmin()" class="close">إغلاق</button>
+</div>
+</div>
+
+<!-- نافذة عروض اليوم -->
+<div id="offerPopup">
+<h3>🔥 عرض اليوم!</h3>
+<p>أفضل المنتجات بأسعار مميزة، لا تفوّت الفرصة!</p>
+<button onclick="document.getElementById('offerPopup').style.display='none'">شاهد الآن</button>
+</div>
+
+<script>
+// بيانات الموقع
+let data = JSON.parse(localStorage.getItem('store')) || {
+  adminCode:'2002',
+  visitors:0,
+  categories:{
+    ملابس:{products:[],bg:'#ffffff',color:'#2a5298'},
+    هواتف:{products:[],bg:'#ffffff',color:'#2a5298'},
+    سماعات:{products:[],bg:'#ffffff',color:'#2a5298'}
+  }
+};
+
+// زيادة عدد الزوار
+if(!localStorage.getItem('visited')){
+  data.visitors++;
+  localStorage.setItem('visited','yes');
+}
+localStorage.setItem('store',JSON.stringify(data));
+
+// عرض عدد الزوار
+function updateVisitorCount(){
+  document.getElementById('visitorCount').innerText = 'عدد الزوار: '+data.visitors;
+  document.getElementById('adminVisitorCount').innerText = data.visitors;
+}
+updateVisitorCount();
+
+// حفظ البيانات
+function save(){localStorage.setItem('store',JSON.stringify(data))}
+
+// عرض الأقسام
+function renderCategories(){
+  const container = document.getElementById('categories');
+  container.innerHTML = '';
+  Object.keys(data.categories).forEach(cat=>{
+    const section = data.categories[cat];
+    const div = document.createElement('div');
+    div.className='cat-card';
+    div.innerText=cat;
+    div.style.background = section.bg;
+    div.style.color = section.color;
+    div.onclick = ()=>renderProducts(cat);
+    container.appendChild(div);
+  });
+}
+
+// عرض المنتجات
+function renderProducts(cat){
+  const p=document.getElementById('products'); p.innerHTML='';
+  data.categories[cat].products.forEach((pr,i)=>{
+    p.innerHTML+=`
+    <div class="product">
+      <img src="${pr.img}">
+      <h4>${pr.name}</h4>
+      <p>${pr.price} د.ل</p>
+      <small>الكمية: ${pr.qty}</small>
+      <button onclick="buyProduct('${cat}',${i})" ${pr.qty<=0?'disabled':''}>
+        ${pr.qty<=0?'نفذت الكمية':'شراء'}
+      </button>
+    </div>`;
+  });
+}
+
+// شراء المنتج
+function buyProduct(cat,i){
+  const pr = data.categories[cat].products[i];
+  if(pr.qty<=0){alert('الكمية نفدت'); return;}
+  if(!confirm('متأكد أنك تريد شراء هذا المنتج؟')) return;
+  pr.qty--; save(); renderProducts(cat);
+  if(navigator.vibrate) navigator.vibrate(80);
+  const msg = `السلام عليكم، نبي نشتري المنتج: ${pr.name} السعر: ${pr.price} د.ل`;
+  window.open(`https://wa.me/218930133988?text=${encodeURIComponent(msg)}`,'_blank');
+  const audio=new Audio('https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3'); audio.play();
+}
+
+// لوحة الأدمن
+function addCategory(){let n=prompt('اسم القسم');if(n){data.categories[n]={products:[],bg:'#ffffff',color:'#2a5298'};save();renderCategories();}}
+function deleteCategory(){let n=prompt('اسم القسم');if(data.categories[n] && confirm('حذف القسم؟')){delete data.categories[n];save();renderCategories();}}
+function changeCategoryColors(){let cat=prompt('اسم القسم');if(!data.categories[cat]) return alert('القسم غير موجود'); let bg=prompt('لون الخلفية',data.categories[cat].bg); let color=prompt('لون النص',data.categories[cat].color); if(bg) data.categories[cat].bg=bg; if(color) data.categories[cat].color=color; save(); renderCategories();}
+function addProduct(){let c=prompt('القسم');if(!data.categories[c]) return alert('القسم غير موجود'); let n=prompt('اسم المنتج'); let p=prompt('السعر'); let q=prompt('الكمية'); let i=prompt('رابط الصورة'); data.categories[c].products.push({name:n,price:p,qty:q,img:i}); save(); renderCategories();}
+function editProduct(){let c=prompt('القسم'); let i=prompt('رقم المنتج'); let pr=data.categories[c]?.products[i]; if(!pr) return; pr.name=prompt('الاسم',pr.name); pr.price=prompt('السعر',pr.price); pr.qty=prompt('الكمية',pr.qty); pr.img=prompt('الصورة',pr.img); save(); renderCategories();}
+function deleteProduct(){let c=prompt('القسم'); let i=prompt('رقم المنتج'); if(data.categories[c] && data.categories[c].products[i]){data.categories[c].products.splice(i,1); save(); renderCategories();}}
+function changeAdminCode(){let c=prompt('الرمز الجديد');if(c){data.adminCode=c;save();}}
+function closeAdmin(){document.getElementById('adminPanel').style.display='none';}
+
+// تفعيل لوحة الأدمن
+document.getElementById('search').addEventListener('input',function(){if(this.value===data.adminCode){document.getElementById('adminPanel').style.display='flex';this.value='';}});
+
+// الترحيب وجيري
+function hideWelcome(){document.getElementById('welcome').style.opacity='0';setTimeout(()=>document.getElementById('welcome').style.display='none',500); renderCategories();}
+function speakJerry(){if(!('speechSynthesis' in window)) return; let msg=new SpeechSynthesisUtterance(); msg.text="مرحباً بك! نورت متجرنا الإلكتروني. اختار اللي تحتاجه بسهولة، اضغط شراء، وخلي الباقي علينا. عروض قوية، أسعار تنافسية، والكمية محدودة. ابدأ التسوق توا!"; msg.lang='ar-SA'; msg.rate=0.95; msg.pitch=1.1; speechSynthesis.speak(msg);}
+if(!localStorage.getItem('visited')){setTimeout(()=>{hideWelcome(); localStorage.setItem('visited','yes');},6000); document.addEventListener('click',function handler(){speakJerry(); document.removeEventListener('click',handler);});}else{hideWelcome();}
+
+// نافذة العروض
+setTimeout(()=>{document.getElementById('offerPopup').style.display='block';},8000);
+
+</script>
+</body>
+</html>
